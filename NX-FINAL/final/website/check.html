@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NX health check</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;background:#fff9f4;color:#16110e}h1{font-size:22px}
+.r{display:flex;gap:10px;padding:10px 12px;margin:8px 0;border-radius:10px;background:#fff;border:1px solid #0001}.r b{flex:none;width:22px}
+.ok{border-left:5px solid #1a8f4c}.bad{border-left:5px solid #c62828}.warn{border-left:5px solid #c9a03c}small{display:block;color:#6f5d52}button{padding:12px 18px;border-radius:8px;border:0;background:#16110e;color:#ecc96b;font-weight:700;font-size:15px}</style></head><body>
+<h1>NX Luxury Hairs: health check</h1>
+<p>This page checks each link in the chain, in order. The first red line is where the problem is. Delete this file from GitHub when you are done.</p>
+<button id="go">Run the check</button><div id="out"></div>
+<script src="config.js"></script>
+<script>
+const out=document.getElementById("out");
+const row=(t,s,hint)=>{const d=document.createElement("div");d.className="r "+({ok:"ok",bad:"bad",warn:"warn"}[s]);d.innerHTML="<b>"+({ok:"✓",bad:"✗",warn:"!"}[s])+"</b><div>"+t+(hint?"<small>"+hint+"</small>":"")+"</div>";out.appendChild(d)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("go").onclick=async()=>{
+  out.innerHTML="";
+  const C=window.NX;
+  if(!C){row("config.js did not load","bad","Check that config.js is in the same folder as this page and has no extra characters at the end (for example a stray }; ).");return}
+  const url=String(C.supabaseUrl||""),key=String(C.supabaseKey||"");
+  if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url)){row("supabaseUrl looks wrong: "+esc(url),"bad","It must look like https://abcdxyz.supabase.co with nothing after .co (no /rest/v1/ and no slash).");return}
+  row("config.js loaded, URL format is right","ok");
+  if(!/^(sb_publishable_|eyJ)/.test(key)){row("supabaseKey looks wrong","bad","Use the publishable key (starts with sb_publishable_) or the legacy anon key (starts with eyJ). Never a secret key.");return}
+  if(/^sb_secret_|service_role/.test(key)){row("You pasted a SECRET key in config.js","bad","Remove it now and change that key in Supabase. Only the publishable key belongs here.");return}
+  row("Key type is right (public key)","ok");
+  const H={apikey:key};
+  const get=async p=>{try{const r=await fetch(url+"/rest/v1/"+p,{headers:H});const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){j=t}return{ok:r.ok,status:r.status,j}}catch(e){return{ok:false,status:0,j:String(e)}}};
+  let s=await get("settings?select=key,value");
+  if(!s.ok){row("The website cannot read the settings table (status "+s.status+")","bad","Reply: "+esc(JSON.stringify(s.j)).slice(0,200)+" . If it says the table does not exist, run setup.sql. If it says Invalid API key, re-copy the key from Supabase > Project Settings > API Keys.");return}
+  const keys=s.j.map(x=>x.key);row("Website can read the database. Settings rows found: "+(keys.join(", ")||"none"),"ok");
+  const sh=(s.j.find(x=>x.key==="shop")||{}).value||{},py=(s.j.find(x=>x.key==="payments")||{}).value||{};
+  row(sh.whatsapp?"WhatsApp number saved: "+esc(sh.whatsapp):"No WhatsApp number saved","warn".replace("warn",sh.whatsapp?"ok":"bad"),sh.whatsapp?"":"Admin > Sale & settings > Shop details.");
+  row(py.transfer&&py.transfer.on&&py.transfer.accountNumber?"Bank transfer is on and has an account number":"Bank transfer is not set up in the database","warn".replace("warn",py.transfer&&py.transfer.on&&py.transfer.accountNumber?"ok":"warn"),"Admin > Sale & settings > Payments > Save payment settings.");
+  row(py.flutterwave&&py.flutterwave.on&&/^FLWPUBK/.test(py.flutterwave.publicKey||"")?"Flutterwave is on with a public key":"Flutterwave is not set up in the database","warn".replace("warn",py.flutterwave&&py.flutterwave.on&&/^FLWPUBK/.test(py.flutterwave.publicKey||"")?"ok":"warn"));
+  const p=await get("products?select=id&active=eq.true");
+  row(p.ok?"Active products visible to customers: "+p.j.length:"Cannot read products (status "+p.status+")",p.ok&&p.j.length?"ok":"bad",p.ok&&!p.j.length?"Add a product in the admin.":"");
+  const o=await get("orders?select=id&limit=1");
+  row(o.ok&&Array.isArray(o.j)&&o.j.length===0?"Customers cannot read orders (good)":"Orders may be readable by the public","warn".replace("warn",o.ok&&Array.isArray(o.j)&&o.j.length===0?"ok":"bad"),"Expected an empty list. If you see orders, run update-3.sql.");
+  let f;
+  try{const r=await fetch(url+"/functions/v1/create-order",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({check:true})});const t=await r.text();f={status:r.status,j:(()=>{try{return JSON.parse(t)}catch(e){return t}})()}}catch(e){f={status:0,j:String(e)}}
+  if(f.status===404){row("The create-order function does not exist","bad","Supabase > Edge Functions > deploy create-order (the newest code).");return}
+  if(f.status===401){row("create-order says unauthorised (401)","bad","Open the function's settings and switch Verify JWT OFF.");return}
+  if(f.status!==200||typeof f.j!=="object"||f.j.keySource===undefined){row("create-order answered with status "+f.status,"bad","Reply: "+esc(typeof f.j==="string"?f.j:JSON.stringify(f.j)).slice(0,250)+" . If there is no keySource field, you are running an OLD version: paste the newest create-order code and Deploy.");return}
+  const j=f.j;row("create-order is reachable and up to date","ok","It is using the key named "+esc(j.keySource));
+  if(j.settingsError||j.productsError){row("The FUNCTION cannot read the database","bad","Settings error: "+esc(j.settingsError||"none")+" | Products error: "+esc(j.productsError||"none")+". Fix: add the secret NX_SERVICE_KEY (an sb_secret_ key from Project Settings > API Keys) in Edge Functions > Secrets, then redeploy.");return}
+  row("The function can read the database (settings rows "+j.settingsRows+", active products "+j.activeProducts+")","ok");
+  row("Function sees: bank transfer "+(j.transferReady?"READY":"not ready")+", WhatsApp "+(j.whatsappReady?"READY":"not ready")+", Flutterwave "+(j.flutterwaveReady?"READY":"not ready"),j.transferReady||j.whatsappReady||j.flutterwaveReady?"ok":"bad");
+  row("Captcha required by the function: "+(j.captchaRequired?"yes":"no"),(j.captchaRequired&&!C.turnstileSiteKey)?"bad":"ok",(j.captchaRequired&&!C.turnstileSiteKey)?"The function demands a captcha but config.js has no turnstileSiteKey. Add the site key or delete the TURNSTILE_SECRET secret.":(!j.captchaRequired&&C.turnstileSiteKey?"config.js has a site key but the function does not check it. Add TURNSTILE_SECRET.":""));
+  row("Email alerts: "+(j.emailAlerts?"on":"off")+" | WhatsApp alerts: "+(j.whatsappAlerts?"on":"off"),"ok");
+};
+</script></body></html>

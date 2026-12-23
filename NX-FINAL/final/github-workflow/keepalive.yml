@@ -1,0 +1,15 @@
+# Pings Supabase once a week so the free project is never paused for inactivity.
+# Needs two repository secrets: SUPABASE_URL and SUPABASE_ANON_KEY (Settings > Secrets and variables > Actions).
+name: Keep Supabase awake
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping
+        run: |
+          curl -fsS "${{ secrets.SUPABASE_URL }}/rest/v1/settings?select=key&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" -o /dev/null

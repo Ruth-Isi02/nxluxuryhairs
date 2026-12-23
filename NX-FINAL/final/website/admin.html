@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>NX Admin</title>
+<link rel="icon" href="media/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#fff9f4;--white:#fff;--peach:#ffe3d1;--peach2:#ffc7a3;--ink:#16110e;--mute:#6f5d52;--gold:#c9a03c;--gold2:#ecc96b;--goldd:#8a6a1f;--line:rgba(22,17,14,.12);--gold-grad:linear-gradient(115deg,#9a7421,#ecc96b 45%,#b88a2c);--ok:#1c7c4a;--okbg:#dff5e8;--warn:#9a6a00;--warnbg:#fff0c9;--bad:#b3261e;--badbg:#fde3e0;--blue:#1f5fa8;--bluebg:#e0ecfa;--display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 var(--body)}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.02em;line-height:1.1}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:800;font-size:14px;transition:transform .2s,box-shadow .2s,background .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.dark{background:var(--ink);color:#fff}
+.gold{background:var(--gold-grad);color:var(--ink)}
+.line{border:2px solid var(--ink)}
+.danger{background:var(--bad);color:#fff}
+.soft{background:var(--peach)}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label,.lab{font:800 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--goldd)}
+.field small{color:var(--mute);font-size:12.5px}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=search],select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--white);font-size:16px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+.err{color:var(--bad);font-weight:700;margin:8px 0 0;min-height:1.2em}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:28px;padding:28px;box-shadow:0 30px 60px -40px rgba(138,106,31,.6)}
+.login .card{width:min(420px,100%)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.brand img{width:48px;height:48px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;background:#fff}
+.brand b{font:800 18px/1 var(--display);letter-spacing:.06em}
+.brand small{display:block;font:700 10px/1 var(--body);letter-spacing:.3em;color:var(--goldd);margin-top:5px}
+
+/* app */
+header.top{position:sticky;top:0;z-index:30;background:rgba(255,249,244,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top-in{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.top .brand{margin:0}.top .brand img{width:40px;height:40px}
+.tabs{display:flex;gap:6px;margin-left:auto;background:var(--peach);padding:4px;border-radius:999px}
+.tab{padding:9px 16px;border-radius:999px;font-weight:800;font-size:14px;position:relative;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--ink);color:var(--gold2)}
+.dot{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--gold-grad);color:var(--ink);font-size:11px;font-weight:800;margin-left:6px;padding:0 5px}
+main{padding-block:26px calc(60px + env(safe-area-inset-bottom,0px))}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 16px;border-radius:999px;border:2px solid var(--ink);font-weight:800;font-size:13.5px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--gold2)}
+.search{max-width:280px}
+h2.pg{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
+
+/* orders */
+.olist{display:grid;gap:10px}
+.orow{display:grid;grid-template-columns:130px 1.4fr 1fr 130px;gap:14px;align-items:center;padding:16px 18px;background:var(--white);border:1px solid var(--line);border-radius:20px;text-align:left;width:100%;transition:transform .2s,box-shadow .2s,border-color .2s}
+.orow:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 18px 30px -22px rgba(138,106,31,.8)}
+.orow .ref{font-weight:800;font-size:13px}.orow small{color:var(--mute);display:block}
+.orow .tot{font:800 17px/1 var(--display)}
+.badge{display:inline-block;padding:6px 12px;border-radius:999px;font:800 12px/1 var(--body);white-space:nowrap}
+.b-paid{background:var(--okbg);color:var(--ok)}.b-pending{background:var(--warnbg);color:var(--warn)}.b-shipped{background:var(--bluebg);color:var(--blue)}.b-cancelled{background:var(--badbg);color:var(--bad)}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+
+/* products */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.pc{background:var(--white);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.pc .im{aspect-ratio:4/5;background:var(--peach);position:relative}
+.pc .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.pc .flags{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.pc .in{padding:14px;display:grid;gap:6px;flex:1}
+.pc h3{font-size:17px}.pc .pr{font:800 18px/1 var(--display)}.pc .pr s{color:var(--mute);font-size:13px;margin-left:6px}
+.pc .acts{display:flex;gap:8px;padding:0 14px 14px}.pc .acts .btn{flex:1;padding:10px 12px}
+.pc.off{opacity:.65}
+
+/* settings */
+.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;align-items:start}
+.cols .card h3{font-size:22px;margin-bottom:6px}.cols .card>p{color:var(--mute);margin:0 0 16px}
+.switch{display:flex;align-items:center;gap:12px;font-weight:800;margin-bottom:16px}
+.switch input{appearance:none;width:52px;height:30px;border-radius:15px;background:#d9cfc6;position:relative;cursor:pointer;transition:.25s;flex:none}
+.switch input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.switch input:checked{background:var(--ok)}.switch input:checked::after{transform:translateX(22px)}
+.optg{margin-bottom:18px}.optg h4{margin:0 0 8px;font:800 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--goldd)}
+.optrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.optrow label{display:grid;gap:4px;font-weight:700;font-size:13px}.optrow input{padding:9px 10px;font-size:15px}
+.wide{grid-column:1/-1}
+
+/* overlays */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(22,17,14,.55);backdrop-filter:blur(3px)}
+.panel{position:fixed;z-index:60;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--white);overflow-y:auto;padding:calc(22px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 22px;box-shadow:-30px 0 60px -30px rgba(22,17,14,.5)}
+.panel-h{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:16px}
+.x{width:40px;height:40px;border-radius:50%;background:var(--peach);font-size:22px;flex:none}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:0 0 6px}.kv dt{color:var(--mute);font-weight:700}.kv dd{margin:0;word-break:break-word}
+.sec{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.items{width:100%;border-collapse:collapse;font-size:14px}.items td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}.items td:last-child{text-align:right;white-space:nowrap;font-weight:800}
+.items small{display:block;color:var(--mute)}
+.note{background:var(--warnbg);color:var(--warn);padding:12px 14px;border-radius:14px;font-weight:700;margin-top:12px}
+.acts-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.modal{position:fixed;z-index:60;left:50%;top:50%;translate:-50% -50%;width:min(640px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow-y:auto;background:var(--white);border-radius:28px;padding:26px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.cb{display:flex;flex-wrap:wrap;gap:8px 16px}.cb label{display:flex;align-items:center;gap:6px;font-weight:700;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}
+.cb input{width:18px;height:18px;accent-color:#16110e}
+.prev{width:100%;max-width:200px;aspect-ratio:4/5;border-radius:16px;background:var(--peach);object-fit:cover;border:1px solid var(--line)}
+.toast{position:fixed;z-index:80;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));translate:-50% 20px;background:var(--ink);color:var(--gold2);padding:12px 22px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.35s;max-width:calc(100% - 24px);text-align:center}
+.toast.on{opacity:1;translate:-50% 0}
+@media (max-width:860px){
+  .orow{grid-template-columns:1fr auto;gap:6px 12px}.orow .tot{text-align:right}
+  .cols{grid-template-columns:1fr}.tabs{margin-left:0;width:100%;justify-content:space-between}.tab{flex:1;text-align:center;padding-inline:8px}
+  .grid2{grid-template-columns:1fr}.kv{grid-template-columns:92px 1fr}
+}
+.rl{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(0,0,0,.08)}
+.rl video{width:96px;height:128px;object-fit:cover;border-radius:12px;background:#16110e}
+.rlf{display:grid;gap:8px;min-width:0}.rlf input{width:100%;min-width:0}
+.rlb{display:flex;flex-direction:column;gap:6px}
+@media(max-width:560px){.rl{grid-template-columns:80px 1fr}.rl video{width:80px;height:110px}.rlb{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginView" hidden>
+  <form class="card" id="loginForm">
+    <div class="brand"><img src="media/logo.png" alt=""><div><b>NX ADMIN</b><small>ORDERS · PRODUCTS · SALES</small></div></div>
+    <div class="field"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+    <button class="btn dark" id="lBtn" type="submit" style="width:100%">Sign in</button>
+    <p class="err" id="lErr" role="alert"></p>
+  </form>
+</div>
+
+<!-- TWO-STEP LOGIN -->
+<div class="login" id="mfaView" hidden>
+  <form class="card" id="mfaForm">
+    <div class="brand"><img src="media/logo.png" alt=""><div><b>TWO-STEP LOGIN</b><small>EXTRA SAFETY FOR YOUR SHOP</small></div></div>
+    <div id="mfaSetup" hidden>
+      <p style="margin:0 0 10px"><b>One-time setup.</b> Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or Authy), scan this code, then type the 6 digits it shows.</p>
+      <img id="mfaQr" alt="QR code to scan in your authenticator app" style="width:190px;height:190px;display:block;margin:6px auto;background:#fff;border-radius:12px;padding:6px">
+      <p style="margin:6px 0 12px;font-size:12px;text-align:center;word-break:break-all">Can't scan? Type this key in the app: <b id="mfaKey"></b></p>
+    </div>
+    <p id="mfaAsk" style="margin:0 0 10px" hidden>Open your authenticator app and type the 6-digit code for NX Luxury Hairs.</p>
+    <div class="field"><label for="mfaCode">6-digit code</label><input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div>
+    <button class="btn dark" id="mfaBtn" type="submit" style="width:100%">Confirm</button>
+    <p class="err" id="mfaErr" role="alert"></p>
+    <button class="btn" type="button" id="mfaBack" style="width:100%;margin-top:6px">Back to sign in</button>
+  </form>
+</div>
+
+<!-- NOT CONFIGURED -->
+<div class="login" id="cfgView" hidden>
+  <div class="card" style="width:min(520px,100%)">
+    <h2>Almost ready</h2>
+    <p>This page needs the shop database. Open <b>config.js</b> and paste the Supabase Project URL and the anon key, then upload it to GitHub. Steps are in SETUP.md.</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appView" hidden>
+  <header class="top"><div class="wrap top-in">
+    <div class="brand"><img src="media/logo.png" alt=""><div><b>NX ADMIN</b><small id="who"></small></div></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="orders" aria-selected="true">Orders<span class="dot" id="newDot" hidden></span></button>
+      <button class="tab" role="tab" data-tab="products" aria-selected="false">Products</button>
+      <button class="tab" role="tab" data-tab="settings" aria-selected="false">Sale &amp; settings</button>
+    </nav>
+    <button class="btn line" id="signOut">Sign out</button>
+  </div></header>
+
+  <main class="wrap">
+    <!-- ORDERS -->
+    <section id="tab-orders">
+      <h2 class="pg">Orders</h2>
+      <div class="bar">
+        <div class="chips" id="oChips"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="search" id="oSearch" type="search" placeholder="Search name, phone or reference"><button class="btn soft" id="oRefresh">Refresh</button></div>
+      </div>
+      <div class="olist" id="oList"></div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="tab-products" hidden>
+      <h2 class="pg">Products</h2>
+      <div class="bar"><input class="search" id="pSearch" type="search" placeholder="Search products"><button class="btn gold" id="pAdd">+ Add product</button></div>
+      <div class="pgrid" id="pList"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" hidden>
+      <h2 class="pg">Sale &amp; settings</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>Sale</h3>
+          <p>Turn it on and every product shows the sale price, a Sale tag and a gold banner at the top of the website.</p>
+          <label class="switch"><input type="checkbox" id="saleOn"> <span id="saleState">Sale is off</span></label>
+          <div class="field"><label for="salePct">Discount on everything (%)</label><input id="salePct" type="number" min="0" max="90" step="1"><small>A product with its own sale price (set under Products) uses that price instead.</small></div>
+          <div class="field"><label for="saleTxt">Banner text</label><input id="saleTxt" type="text" maxlength="90" placeholder="Sale on now: 20% off all hair"></div>
+          <button class="btn dark" id="saleSave">Save sale</button>
+        </div>
+        <div class="card">
+          <h3>Shop details</h3>
+          <p>Shown on the website.</p>
+          <div class="field"><label for="waNum">WhatsApp number</label><input id="waNum" type="text" inputmode="numeric" placeholder="2348012345678"><small>Country code first, digits only, no plus or spaces. Example for Nigeria: 2348012345678.</small></div>
+          <button class="btn dark" id="shopSave">Save</button>
+        </div>
+        <div class="card wide">
+          <h3>Exchange rates (automatic)</h3>
+          <p>Dollar and cedi prices follow the market by themselves. The website fetches the rate about every 6 hours. The source updates once a day, so rates are daily, not minute-by-minute.</p>
+          <p id="rateNow" style="font-weight:700;margin:0 0 10px">Loading...</p>
+          <div class="field"><label for="rateMargin">Safety margin (%)</label><input id="rateMargin" type="number" min="0" max="15" step="0.5" inputmode="decimal"><small>Added on top for dollar and cedi customers, to cover rate movement and Flutterwave's own conversion. 2 is a sensible start. Use 0 for none.</small></div>
+          <button class="btn dark" id="rateSave" type="button">Save margin</button>
+        </div>
+        <div class="card wide">
+          <h3>Logo</h3>
+          <p>Shows in the website header, the browser tab and the card payment window. Use a square picture (PNG or JPG).</p>
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+            <img id="logoPrev" src="media/logo.png" alt="Current logo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--gold,#c9a03c);background:#fff">
+            <div style="display:grid;gap:8px"><input type="file" id="logoFile" accept="image/*"><button class="btn" id="logoReset" type="button">Go back to the original logo</button></div>
+          </div>
+          <details style="margin-top:12px"><summary style="cursor:pointer"><b>Footer logo (wide, optional)</b></summary>
+            <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:10px">
+              <img id="wmPrev" src="media/logo-wordmark.png" alt="Current footer logo" style="width:150px;height:auto;border-radius:12px;background:#fff;border:1px solid #ddd">
+              <div style="display:grid;gap:8px"><input type="file" id="wmFile" accept="image/*"><button class="btn" id="wmReset" type="button">Go back to the original</button></div>
+            </div>
+            <small>If you skip this, the footer uses the round logo above.</small>
+          </details>
+          <p id="logoMsg" style="margin:10px 0 0;font-size:12px"></p>
+        </div>
+        <div class="card wide">
+          <h3>Reels (videos on the website)</h3>
+          <p>These play in the "Watch the hair move" section. Add short vertical videos (MP4 from your phone is fine, up to 50 MB each; shorter than 30 seconds loads fastest). Put the best one first, then press <b>Save reels</b>.</p>
+          <div id="rlList"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
+            <label class="btn dark" style="cursor:pointer">+ Add a video<input type="file" id="rlFile" accept="video/mp4,video/quicktime,video/webm" hidden></label>
+            <button class="btn" id="rlSave" type="button">Save reels</button>
+          </div>
+          <p id="rlMsg" style="margin:10px 0 0;font-size:12px"></p>
+        </div>
+        <div class="card wide">
+          <h3>Backup</h3>
+          <p>Download your orders, products and settings. Do this once a month and keep the files somewhere safe (Google Drive, email to yourself). The free Supabase plan does not back up for you.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn dark" id="bkJson">Download full backup (.json)</button>
+            <button class="btn" id="bkCsv">Download orders (.csv, opens in Excel)</button>
+          </div>
+          <p id="bkWhen" style="margin:10px 0 0;font-size:12px"></p>
+        </div>
+        <div class="card wide">
+          <h3>Payments</h3>
+          <p>Choose how customers can pay. Customers also always get an "Order on WhatsApp" choice once the WhatsApp number is saved.</p>
+          <div class="cols" style="margin:0">
+            <div>
+              <label class="switch"><input type="checkbox" id="flwOn"> <span>Card, bank and USSD (Flutterwave)</span></label>
+              <div class="field"><label for="flwKey">Flutterwave public key</label><input id="flwKey" type="text" placeholder="FLWPUBK_TEST-..." autocomplete="off"><small>Starts with FLWPUBK. Safe to paste here. Never paste the secret key.</small></div>
+            </div>
+            <div>
+              <label class="switch"><input type="checkbox" id="trOn"> <span>Bank transfer</span></label>
+              <div class="field"><label for="trBank">Bank name</label><input id="trBank" type="text" autocomplete="off"></div>
+              <div class="field"><label for="trName">Account name</label><input id="trName" type="text" autocomplete="off"></div>
+              <div class="field"><label for="trNum">Account number</label><input id="trNum" type="text" inputmode="numeric" maxlength="12" autocomplete="off"></div>
+            </div>
+          </div>
+          <button class="btn dark" id="paySave">Save payment settings</button>
+        </div>
+        <div class="card wide">
+          <h3>Option prices</h3>
+          <p>The price you set on a product is its <b>starting price</b>, for the standard choices: an 18″ full wig, 200g, 13x4 frontal (bundles at 100g). When a customer picks something different, the amount below is <b>added to</b> (or <b>taken off</b>) that price. All amounts are in naira.</p>
+          <p><b>Example:</b> a wig listed at ₦200,000. Customer chooses 24″ (+₦40,000) and Burgundy colour (+₦15,000), so they pay ₦255,000. If they choose 14″ (−₦20,000) they pay ₦180,000.</p>
+          <ul style="margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.6">
+            <li><b>Length:</b> extra for longer hair, a minus for shorter. 18″ is 0.</li>
+            <li><b>Weight:</b> same idea, for the grams. 200g is 0 (bundles start at 100g).</li>
+            <li><b>Hair type:</b> extra when a customer picks a full wig instead of bundles.</li>
+            <li><b>Lace piece / Lace size:</b> extra for a closure or frontal, and bigger sizes cost more.</li>
+            <li><b>Colour:</b> extra for special colours such as blonde or burgundy.</li>
+          </ul>
+          <p>Type <b>0</b> if an option should cost nothing extra. A minus sign (like -20000) makes it cheaper. The numbers already there are sample prices: change them to your real ones, then press Save. The sale discount applies on top, to the product's starting price.</p>
+          <div id="optBox"></div>
+          <button class="btn dark" id="optSave">Save option prices</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- order panel -->
+<div class="scrim" id="oScrim" hidden></div>
+<aside class="panel" id="oPanel" hidden aria-label="Order details"></aside>
+
+<!-- product form -->
+<div class="scrim" id="pScrim" hidden></div>
+<form class="modal" id="pForm" hidden>
+  <div class="panel-h"><h2 id="pfTitle">Add product</h2><button class="x" type="button" id="pfClose" aria-label="Close">×</button></div>
+  <div class="field"><label for="pfName">Product name</label><input id="pfName" type="text" required maxlength="80"></div>
+  <div class="grid2">
+    <div class="field"><label for="pfCat">Main collection</label><select id="pfCat"><option value="wigs">Wigs</option><option value="bundles">Bundles</option><option value="closures">Closures &amp; Frontals</option><option value="colored">Colored</option></select></div>
+    <div class="field"><label for="pfKind">What the customer picks</label><select id="pfKind"><option value="wig">Wig (full options)</option><option value="bundles">Bundles</option><option value="piece">Lace closure or frontal piece</option></select></div>
+  </div>
+  <div class="field"><span class="lab">Also show under</span><div class="cb" id="pfCats"></div></div>
+  <div class="grid2">
+    <div class="field"><label for="pfPrice">Price (₦)</label><input id="pfPrice" type="number" min="0" step="100" required></div>
+    <div class="field"><label for="pfSale">Sale price (₦, optional)</label><input id="pfSale" type="number" min="0" step="100"><small>Only used while the sale is on.</small></div>
+    <div class="field"><label for="pfTag">Label (optional)</label><input id="pfTag" type="text" maxlength="20" placeholder="New, Hot, Best seller"></div>
+    <div class="field"><label for="pfColour">Default colour</label><select id="pfColour"></select></div>
+  </div>
+  <div class="field"><label for="pfFile">Photo</label>
+    <img class="prev" id="pfPrev" alt="" hidden>
+    <input id="pfFile" type="file" accept="image/*">
+    <small id="pfImgNote">Upload a photo from your phone or computer. Portrait photos look best.</small>
+    <input id="pfImg" type="text" placeholder="…or paste an image link" style="margin-top:6px">
+  </div>
+  <div class="field"><div class="cb"><label><input type="checkbox" id="pfActive" checked> Visible on the website</label><label><input type="checkbox" id="pfSold"> Sold out</label></div></div>
+  <p class="err" id="pfErr" role="alert"></p>
+  <div class="acts-row"><button class="btn dark" type="submit" id="pfSave">Save product</button><button class="btn line" type="button" id="pfCancel">Cancel</button></div>
+</form>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+const CFG=window.NX||{},BASE=CFG.supabaseUrl,KEY=CFG.supabaseKey;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function toast(m,ms=2800){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),ms)}
+const money=(n,cur="NGN")=>{try{return new Intl.NumberFormat(cur==="NGN"?"en-NG":cur==="GHS"?"en-GH":"en-US",{style:"currency",currency:cur,maximumFractionDigits:cur==="NGN"?0:2,minimumFractionDigits:cur==="NGN"?0:2}).format(n)}catch(e){return cur+" "+n}};
+const naira=n=>money(n,"NGN");
+const when=d=>new Date(d).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+
+/* ---------- session + API (talks to Supabase over plain HTTPS) ---------- */
+let S=null;try{S=JSON.parse(LS.get("nx-admin")||"null")}catch(e){}
+async function authCall(path,body){
+  const r=await fetch(`${BASE}/auth/v1/${path}`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||"Sign in failed");
+  return j;
+}
+function saveSession(j){S={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Math.floor(Date.now()/1000)+(j.expires_in||3600),email:(j.user&&j.user.email)||(S&&S.email)||""};LS.set("nx-admin",JSON.stringify(S))}
+async function tok(){
+  if(!S)throw new Error("Not signed in");
+  if(Date.now()/1000>S.expires_at-60){try{saveSession(await authCall("token?grant_type=refresh_token",{refresh_token:S.refresh_token}))}catch(e){signOut();throw new Error("Session expired. Sign in again.")}}
+  return S.access_token;
+}
+async function api(path,{method="GET",body,prefer}={}){
+  const t=await tok();
+  const r=await fetch(`${BASE}/rest/v1/${path}`,{method,headers:{apikey:KEY,Authorization:"Bearer "+t,"Content-Type":"application/json",...(prefer?{Prefer:prefer}:{})},body:body!==undefined?JSON.stringify(body):undefined});
+  if(r.status===401){signOut();throw new Error("Session expired. Sign in again.")}
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.hint))||("Error "+r.status));
+  return j;
+}
+function signOut(){S=null;LS.del("nx-admin");show("login")}
+function show(v){$("#mfaView").hidden=v!=="mfa";$("#loginView").hidden=v!=="login";$("#cfgView").hidden=v!=="cfg";$("#appView").hidden=v!=="app"}
+
+/* ---------- login ---------- */
+$("#loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();const b=$("#lBtn"),er=$("#lErr");er.textContent="";b.disabled=true;b.textContent="Signing in...";
+  try{
+    saveSession(await authCall("token?grant_type=password",{email:$("#lEmail").value.trim(),password:$("#lPass").value}));
+    await mfaStart();
+  }catch(err){er.textContent=err.message}
+  b.disabled=false;b.textContent="Sign in";
+});
+$("#signOut").onclick=signOut;
+
+/* ---------- two-step login (authenticator app, Supabase TOTP) ---------- */
+let mfaFactor=null;
+async function authed(path,method="GET",body){
+  const r=await fetch(`${BASE}/auth/v1/${path}`,{method,headers:{apikey:KEY,Authorization:"Bearer "+S.access_token,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||"Two-step login failed");
+  return j;
+}
+async function mfaStart(){
+  const u=await authed("user"),fs=u.factors||[];
+  let f=fs.find(x=>x.factor_type==="totp"&&x.status==="verified");
+  $("#mfaCode").value="";$("#mfaErr").textContent="";
+  if(f){mfaFactor=f.id;$("#mfaSetup").hidden=true;$("#mfaAsk").hidden=false}
+  else{
+    for(const x of fs.filter(x=>x.status!=="verified"))try{await authed("factors/"+x.id,"DELETE")}catch(e){}
+    const e=await authed("factors","POST",{factor_type:"totp",friendly_name:"NX admin "+Date.now(),issuer:"NX Luxury Hairs"});
+    mfaFactor=e.id;$("#mfaQr").src=e.totp.qr_code;$("#mfaKey").textContent=e.totp.secret;$("#mfaSetup").hidden=false;$("#mfaAsk").hidden=true;
+  }
+  show("mfa");setTimeout(()=>$("#mfaCode").focus(),50);
+}
+$("#mfaForm").addEventListener("submit",async e=>{
+  e.preventDefault();const b=$("#mfaBtn"),er=$("#mfaErr");er.textContent="";b.disabled=true;b.textContent="Checking...";
+  try{
+    const c=await authed(`factors/${mfaFactor}/challenge`,"POST",{});
+    const j=await authed(`factors/${mfaFactor}/verify`,"POST",{challenge_id:c.id,code:$("#mfaCode").value.trim()});
+    saveSession(j);
+    if(!(await api("rpc/is_admin",{method:"POST",body:{}}))){signOut();show("login");$("#lErr").textContent="This account is not an admin for this shop.";return}
+    await enter();
+  }catch(err){er.textContent=/invalid|expired/i.test(err.message)?"That code is not right. Wait for a new one and try again.":err.message}
+  b.disabled=false;b.textContent="Confirm";
+});
+$("#mfaBack").onclick=signOut;
+
+/* ---------- tabs ---------- */
+function tab(name){
+  $$(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===name));
+  ["orders","products","settings"].forEach(n=>$("#tab-"+n).hidden=n!==name);
+  if(name==="orders"){loadOrders();LS.set("nx-seen",new Date().toISOString());$("#newDot").hidden=true}
+  if(name==="products")loadProducts();
+  if(name==="settings"){loadSettings();bkNote()}
+  location.hash=name;
+}
+$$(".tab").forEach(t=>t.onclick=()=>tab(t.dataset.tab));
+
+/* ---------- ORDERS ---------- */
+let orders=[],ofilter="all";
+const PM={flutterwave:"Card / bank (Flutterwave)",transfer:"Bank transfer",whatsapp:"WhatsApp order"};
+const LBL={pending:"Awaiting payment",paid:"Paid",shipped:"Shipped",cancelled:"Cancelled"};
+const badge=s=>`<span class="badge b-${s}">${LBL[s]||s}</span>`;
+async function loadOrders(quiet){
+  try{orders=await api("orders?select=*&order=created_at.desc&limit=500");renderOrders();
+    const seen=LS.get("nx-seen")||"1970-01-01",n=orders.filter(o=>o.status==="paid"&&o.created_at>seen).length;
+    const onTab=$("#tab-orders").hidden===false;$("#newDot").hidden=onTab||!n;$("#newDot").textContent=n;
+  }catch(e){if(!quiet)toast(e.message,4000)}
+}
+function renderOrders(){
+  const q=$("#oSearch").value.trim().toLowerCase();
+  const cnt=s=>s==="all"?orders.length:orders.filter(o=>o.status===s).length;
+  $("#oChips").innerHTML=["all","paid","pending","shipped","cancelled"].map(s=>`<button class="chip" data-s="${s}" aria-pressed="${ofilter===s}">${s==="all"?"All":LBL[s]} (${cnt(s)})</button>`).join("");
+  const list=orders.filter(o=>(ofilter==="all"||o.status===ofilter)&&(!q||[o.name,o.phone,o.ref,o.email].join(" ").toLowerCase().includes(q)));
+  $("#oList").innerHTML=list.length?list.map(o=>`<button class="orow" data-id="${o.id}"><span><span class="ref">${esc(o.ref)}</span><small>${when(o.created_at)}</small></span><span><b>${esc(o.name)}</b><small>${esc(o.city)}, ${esc(o.country)}${o.recipient?" · gift":""}</small></span><span><span class="tot">${money(o.expected_minor/100,o.currency)}</span><small>${naira(o.total_ngn)}</small></span><span>${badge(o.status)}</span></button>`).join(""):`<div class="empty">${orders.length?"No orders match.":"No orders yet. They show up here when customers check out."}</div>`;
+}
+$("#oChips").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){ofilter=b.dataset.s;renderOrders()}});
+$("#oSearch").addEventListener("input",renderOrders);
+$("#oRefresh").onclick=()=>{loadOrders();toast("Refreshed")};
+$("#oList").addEventListener("click",e=>{const r=e.target.closest("[data-id]");if(r)openOrder(+r.dataset.id)});
+setInterval(()=>{if(!$("#appView").hidden&&!document.hidden&&$("#oPanel").hidden)loadOrders(true)},60000);
+
+let curOrder=null;
+function openOrder(id){curOrder=orders.find(o=>o.id===id);if(!curOrder)return;paintOrder();$("#oScrim").hidden=false;$("#oPanel").hidden=false}
+function closeOrder(){$("#oScrim").hidden=true;$("#oPanel").hidden=true;curOrder=null}
+$("#oScrim").onclick=closeOrder;
+function paintOrder(confirmCancel){
+  const o=curOrder,wa=String(o.phone).replace(/\D/g,"");
+  const items=(o.items||[]).map(i=>`<tr><td>${i.qty} × ${esc(i.name)}<small>${esc(i.options)}</small></td><td>${naira(i.qty*i.unit)}</td></tr>`).join("");
+  $("#oPanel").innerHTML=`
+  <div class="panel-h"><div><h2>${esc(o.ref)}</h2><p style="color:var(--mute);margin:6px 0 10px">${when(o.created_at)}</p>${badge(o.status)}</div><button class="x" id="oClose" aria-label="Close">×</button></div>
+  <dl class="kv"><dt>Name</dt><dd>${esc(o.name)}</dd><dt>Phone</dt><dd>${esc(o.phone)}${wa?` · <a href="https://wa.me/${wa}" target="_blank" rel="noopener"><b>WhatsApp</b></a>`:""}</dd><dt>Email</dt><dd><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></dd><dt>Address</dt><dd>${esc(o.address)}<br>${esc(o.city)}, ${esc(o.country)}</dd></dl>
+  ${o.recipient?`<div class="note" style="background:var(--peach);color:var(--ink)"><b>Gift: deliver to someone else</b><br>${esc(o.recipient.name)} · ${esc(o.recipient.phone)}${String(o.recipient.phone||"").replace(/\D/g,"")?` · <a href="https://wa.me/${String(o.recipient.phone).replace(/\D/g,"")}" target="_blank" rel="noopener"><b>WhatsApp</b></a>`:""}${o.recipient.note?`<br>Note: ${esc(o.recipient.note)}`:""}</div>`:""}
+  <div class="sec"><span class="lab">Items</span><table class="items" style="margin-top:8px">${items}</table>
+    <dl class="kv" style="margin-top:14px"><dt>Order total</dt><dd><b>${naira(o.total_ngn)}</b></dd><dt>Customer pays</dt><dd><b>${money(o.expected_minor/100,o.currency)}</b> (${o.currency})</dd><dt>Method</dt><dd>${PM[o.payment_method]||esc(o.payment_method)}</dd><dt>Payment</dt><dd>${o.paid_minor!=null?`<b>${money(o.paid_minor/100,o.currency)}</b> received${o.paid_at?" · "+when(o.paid_at):""}`:"Not received yet"}</dd></dl></div>
+  ${o.note?`<div class="note">${esc(o.note)}</div>`:""}
+  ${o.status==="cancelled"&&o.paid_minor!=null?`<div class="note">This order was paid. To refund the customer, refund it from where it was paid: Flutterwave (reference ${esc(o.ref)}) or by bank transfer.</div>`:""}
+  <div class="acts-row">
+    ${o.status==="pending"?`<button class="btn gold" id="oPaid">Mark as paid</button>`:""}
+    ${o.status==="paid"?`<button class="btn dark" id="oShip">Mark as shipped</button>`:""}
+    ${o.status==="shipped"?`<button class="btn line" id="oUnship">Back to paid</button>`:""}
+    ${o.status!=="cancelled"&&!confirmCancel?`<button class="btn danger" id="oCancel">Cancel order</button>`:""}
+    ${confirmCancel?`<button class="btn danger" id="oCancelYes">Yes, cancel this order</button><button class="btn line" id="oCancelNo">Keep it</button>`:""}
+    ${o.status==="cancelled"?`<button class="btn line" id="oRestore">Restore order</button>`:""}
+  </div>
+  ${confirmCancel&&o.paid_minor!=null?`<p style="color:var(--mute);margin-top:10px">The customer has paid. Cancelling here does not refund them; refund the customer yourself afterwards (Flutterwave dashboard or bank transfer).</p>`:""}`;
+  $("#oClose").onclick=closeOrder;
+  const set=async(status,msg)=>{try{const r=await api("orders?id=eq."+o.id,{method:"PATCH",body:{status},prefer:"return=representation"});Object.assign(o,r[0]||{status});paintOrder();renderOrders();toast(msg)}catch(e){toast(e.message,4000)}};
+  $("#oPaid")&&($("#oPaid").onclick=async()=>{
+    if(!confirm("Only mark this as paid after you have seen the money in your bank or Flutterwave. Continue?"))return;
+    try{const r=await api("orders?id=eq."+o.id,{method:"PATCH",body:{status:"paid",paid_minor:o.expected_minor,paid_at:new Date().toISOString(),note:"Payment confirmed by the shop owner"},prefer:"return=representation"});Object.assign(o,r[0]||{});paintOrder();renderOrders();toast("Marked as paid")}catch(e){toast(e.message,4000)}
+  });
+  $("#oShip")&&($("#oShip").onclick=()=>set("shipped","Marked as shipped"));
+  $("#oUnship")&&($("#oUnship").onclick=()=>set("paid","Back to paid"));
+  $("#oCancel")&&($("#oCancel").onclick=()=>paintOrder(true));
+  $("#oCancelNo")&&($("#oCancelNo").onclick=()=>paintOrder());
+  $("#oCancelYes")&&($("#oCancelYes").onclick=()=>set("cancelled","Order cancelled"));
+  $("#oRestore")&&($("#oRestore").onclick=()=>set(o.paid_minor!=null?"paid":"pending","Order restored"));
+}
+
+/* ---------- PRODUCTS ---------- */
+let products=[];const CATN={wigs:"Wigs",bundles:"Bundles",closures:"Closures & Frontals",colored:"Colored"};
+const COLOURS=["Natural black","Dark brown","Chestnut","Ginger","Burgundy","Honey blonde","613 blonde"];
+async function loadProducts(){try{products=await api("products?select=*&order=id.asc");renderProducts()}catch(e){toast(e.message,4000)}}
+function renderProducts(){
+  const q=$("#pSearch").value.trim().toLowerCase();
+  const list=products.filter(p=>!q||p.name.toLowerCase().includes(q));
+  $("#pList").innerHTML=list.length?list.map(p=>`<article class="pc ${p.active?"":"off"}"><div class="im"><img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()"><div class="flags">${!p.active?'<span class="badge b-cancelled">Hidden</span>':""}${p.sold_out?'<span class="badge b-pending">Sold out</span>':""}</div></div><div class="in"><span class="lab">${CATN[p.category]}</span><h3>${esc(p.name)}</h3><span class="pr">${naira(p.price)}${p.sale_price?`<s>Sale ${naira(p.sale_price)}</s>`:""}</span></div><div class="acts"><button class="btn dark" data-edit="${p.id}">Edit</button><button class="btn line" data-del="${p.id}">Delete</button></div></article>`).join(""):`<div class="empty" style="grid-column:1/-1">No products yet. Press “Add product”.</div>`;
+}
+$("#pSearch").addEventListener("input",renderProducts);
+$("#pList").addEventListener("click",async e=>{
+  const ed=e.target.closest("[data-edit]"),dl=e.target.closest("[data-del]");
+  if(ed)openForm(products.find(p=>p.id===+ed.dataset.edit));
+  if(dl){
+    const p=products.find(x=>x.id===+dl.dataset.del);
+    if(!confirm(`Delete "${p.name}" for good?\n\nTip: untick "Visible on the website" in Edit if you only want to hide it.`))return;
+    try{await api("products?id=eq."+p.id,{method:"DELETE"});toast("Product deleted");loadProducts()}catch(err){toast(err.message,4000)}
+  }
+});
+$("#pAdd").onclick=()=>openForm(null);
+$("#pfColour").innerHTML=COLOURS.map(c=>`<option>${c}</option>`).join("");
+let editing=null;
+function drawCats(sel){$("#pfCats").innerHTML=Object.entries(CATN).map(([k,v])=>`<label><input type="checkbox" value="${k}" ${sel.includes(k)?"checked":""}> ${v}</label>`).join("")}
+function setPrev(src){const im=$("#pfPrev");im.hidden=!src;if(src)im.src=src}
+function openForm(p){
+  editing=p;$("#pfTitle").textContent=p?"Edit product":"Add product";$("#pfErr").textContent="";
+  $("#pfName").value=p?p.name:"";$("#pfCat").value=p?p.category:"wigs";$("#pfKind").value=p?p.kind:"wig";
+  drawCats(p?(p.cats&&p.cats.length?p.cats:[p.category]):["wigs"]);
+  $("#pfPrice").value=p?p.price:"";$("#pfSale").value=p&&p.sale_price?p.sale_price:"";$("#pfTag").value=p?p.tag:"";
+  $("#pfColour").value=p?p.def_colour:"Natural black";$("#pfImg").value=p?p.img:"";setPrev(p?p.img:"");$("#pfFile").value="";
+  $("#pfActive").checked=p?p.active:true;$("#pfSold").checked=p?p.sold_out:false;
+  $("#pScrim").hidden=false;$("#pForm").hidden=false;
+}
+function closeForm(){$("#pScrim").hidden=true;$("#pForm").hidden=true}
+$("#pfClose").onclick=$("#pfCancel").onclick=$("#pScrim").onclick=closeForm;
+$("#pfCat").addEventListener("change",()=>{const c=$("#pfCat").value,b=$(`#pfCats input[value="${c}"]`);if(b)b.checked=true});
+$("#pfImg").addEventListener("input",()=>setPrev($("#pfImg").value.trim()));
+function shrink(file,max=1100,type="image/jpeg"){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error("Could not process that photo"))},type,.86)};im.onerror=()=>rej(new Error("That file is not a photo this browser can read"));im.src=u})}
+$("#pfFile").addEventListener("change",async()=>{
+  const f=$("#pfFile").files[0];if(!f)return;const note=$("#pfImgNote");note.textContent="Uploading photo...";
+  try{
+    const blob=await shrink(f),name=`${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`,t=await tok();
+    const r=await fetch(`${BASE}/storage/v1/object/products/${name}`,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+t,"Content-Type":"image/jpeg"},body:blob});
+    if(!r.ok)throw new Error("Upload failed ("+r.status+")");
+    const url=`${BASE}/storage/v1/object/public/products/${name}`;$("#pfImg").value=url;setPrev(url);note.textContent="Photo uploaded.";
+  }catch(err){note.textContent=err.message}
+});
+$("#pForm").addEventListener("submit",async e=>{
+  e.preventDefault();const er=$("#pfErr");er.textContent="";
+  const cat=$("#pfCat").value,cats=$$("#pfCats input:checked").map(i=>i.value);if(!cats.includes(cat))cats.push(cat);
+  const price=Math.round(+$("#pfPrice").value),sale=$("#pfSale").value===""?null:Math.round(+$("#pfSale").value);
+  if(!(price>=0)){er.textContent="Enter a price.";return}
+  if(sale!=null&&sale>=price){er.textContent="The sale price must be lower than the normal price.";return}
+  const row={name:$("#pfName").value.trim(),category:cat,cats,kind:$("#pfKind").value,price,sale_price:sale,tag:$("#pfTag").value.trim(),def_colour:$("#pfColour").value,img:$("#pfImg").value.trim(),active:$("#pfActive").checked,sold_out:$("#pfSold").checked};
+  const b=$("#pfSave");b.disabled=true;
+  try{
+    editing?await api("products?id=eq."+editing.id,{method:"PATCH",body:row}):await api("products",{method:"POST",body:row});
+    closeForm();toast(editing?"Product updated":"Product added");loadProducts();
+  }catch(err){er.textContent=err.message}
+  b.disabled=false;
+});
+
+/* ---------- SETTINGS ---------- */
+const OPTD={
+  lengths:[[12,-30000],[14,-20000],[16,-10000],[18,0],[20,12000],[22,25000],[24,40000],[26,58000],[28,78000],[30,100000]],
+  grams:[[100,-15000],[150,-8000],[200,0],[250,30000],[300,60000]],
+  style:[["wig",60000],["bundles",0]],piece:[["none",0],["closure",25000],["frontal",45000]],
+  sizes:[["4x4",0],["5x5",8000],["6x6",15000],["13x4",0],["13x6",12000],["360",25000]],
+  colours:[["Natural black",0],["Dark brown",0],["Chestnut",5000],["Ginger",15000],["Burgundy",15000],["Honey blonde",20000],["613 blonde",25000]]
+};
+const OPTN={lengths:"Length (inches)",grams:"Weight (grams)",style:"Hair type",piece:"Lace piece",sizes:"Lace size",colours:"Colour"};
+const OPTL={wig:"Full wig",bundles:"Bundles",none:"No lace piece",closure:"Closure",frontal:"Frontal"};
+let settings={};
+function updSaleLabel(){$("#saleState").textContent=$("#saleOn").checked?"Sale is ON":"Sale is off"}
+$("#saleOn").addEventListener("change",updSaleLabel);
+async function loadSettings(){
+  try{
+    (await api("settings?select=*")).forEach(r=>settings[r.key]=r.value||{});
+    const s={on:false,percent:10,text:"",...settings.sale};
+    $("#saleOn").checked=!!s.on;$("#salePct").value=s.percent;$("#saleTxt").value=s.text||"";updSaleLabel();
+    $("#waNum").value=(settings.shop&&settings.shop.whatsapp)||"";
+    const py={flutterwave:{on:false,publicKey:""},transfer:{on:false,bankName:"",accountName:"",accountNumber:""},...settings.payments};
+    $("#flwOn").checked=!!(py.flutterwave&&py.flutterwave.on);$("#flwKey").value=(py.flutterwave&&py.flutterwave.publicKey)||"";
+    const t=py.transfer||{};$("#trOn").checked=!!t.on;$("#trBank").value=t.bankName||"";$("#trName").value=t.accountName||"";$("#trNum").value=t.accountNumber||"";
+    initReels();paintBrand();paintRates();
+
+    const sv=settings.options||{};
+    $("#optBox").innerHTML=Object.keys(OPTD).map(g=>`<div class="optg"><h4>${OPTN[g]}</h4><div class="optrow">${OPTD[g].map(([k,d])=>{const v=(sv[g]&&sv[g][k]!=null)?sv[g][k]:d;return `<label>${g==="lengths"?k+"″":g==="grams"?k+"g":OPTL[k]||k}<input type="number" step="500" data-g="${g}" data-k="${esc(k)}" value="${v}"></label>`}).join("")}</div></div>`).join("");
+  }catch(e){toast(e.message,4000)}
+}
+async function saveSetting(key,value,msg){
+  try{await api("settings?on_conflict=key",{method:"POST",body:[{key,value}],prefer:"resolution=merge-duplicates,return=minimal"});settings[key]=value;toast(msg)}catch(e){toast(e.message,4000)}
+}
+$("#saleSave").onclick=()=>{
+  const pct=Math.max(0,Math.min(90,Math.round(+$("#salePct").value||0)));
+  saveSetting("sale",{on:$("#saleOn").checked,percent:pct,text:$("#saleTxt").value.trim()||`Sale on now: ${pct}% off all hair`},$("#saleOn").checked?"Sale is live on the website":"Sale turned off");
+};
+$("#shopSave").onclick=()=>{
+  const n=$("#waNum").value.replace(/\D/g,"");
+  if(n&&n.length<10){toast("That number looks too short. Include the country code.",4000);return}
+  $("#waNum").value=n;saveSetting("shop",{...(settings.shop||{}),whatsapp:n},"Saved");
+};
+$("#paySave").onclick=()=>{
+  const key=$("#flwKey").value.trim(),num=$("#trNum").value.replace(/\D/g,"");
+  if($("#flwOn").checked&&!/^FLWPUBK/i.test(key)){toast("Paste the Flutterwave PUBLIC key (it starts with FLWPUBK).",5000);return}
+  if($("#trOn").checked&&(!num||!$("#trBank").value.trim()||!$("#trName").value.trim())){toast("Fill in the bank name, account name and account number.",5000);return}
+  saveSetting("payments",{flutterwave:{on:$("#flwOn").checked,publicKey:key},transfer:{on:$("#trOn").checked,bankName:$("#trBank").value.trim(),accountName:$("#trName").value.trim(),accountNumber:num}},"Payment settings saved");
+};
+$("#optSave").onclick=()=>{
+  const o={};$$("#optBox input").forEach(i=>{(o[i.dataset.g]=o[i.dataset.g]||{})[i.dataset.k]=Math.round(+i.value||0)});
+  saveSetting("options",o,"Option prices saved");
+};
+
+/* ---------- logo + reels ---------- */
+async function putFile(path,blob,type){
+  const t=await tok(),r=await fetch(`${BASE}/storage/v1/object/products/${path}`,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+t,"Content-Type":type},body:blob});
+  if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}throw new Error("Upload failed ("+r.status+") "+m)}
+  return `${BASE}/storage/v1/object/public/products/${path}`;
+}
+const rid=()=>Date.now()+"-"+Math.random().toString(36).slice(2,8);
+function paintBrand(){
+  const b=settings.brand||{};
+  $("#logoPrev").src=b.logo||"media/logo.png";$("#wmPrev").src=b.wordmark||b.logo||"media/logo-wordmark.png";
+  $$(".brand img").forEach(i=>{i.src=b.logo||"media/logo.png"});
+}
+async function setBrand(patch,msg){
+  const el=$("#logoMsg");
+  try{const v={...(settings.brand||{}),...patch};await api("settings?on_conflict=key",{method:"POST",body:[{key:"brand",value:v}],prefer:"resolution=merge-duplicates,return=minimal"});settings.brand=v;paintBrand();el.textContent=msg;toast(msg)}
+  catch(e){el.textContent=e.message;toast(e.message,4000)}
+}
+$("#logoFile").addEventListener("change",async()=>{
+  const f=$("#logoFile").files[0];if(!f)return;$("#logoMsg").textContent="Uploading...";
+  try{const url=await putFile("brand/logo-"+rid()+".png",await shrink(f,600,"image/png"),"image/png");await setBrand({logo:url},"Logo changed. Refresh the website to see it.")}
+  catch(e){$("#logoMsg").textContent=e.message}
+  $("#logoFile").value="";
+});
+$("#wmFile").addEventListener("change",async()=>{
+  const f=$("#wmFile").files[0];if(!f)return;$("#logoMsg").textContent="Uploading...";
+  try{const url=await putFile("brand/footer-"+rid()+".png",await shrink(f,800,"image/png"),"image/png");await setBrand({wordmark:url},"Footer logo changed.")}
+  catch(e){$("#logoMsg").textContent=e.message}
+  $("#wmFile").value="";
+});
+$("#logoReset").onclick=()=>setBrand({logo:""},"Back to the original logo.");
+$("#wmReset").onclick=()=>setBrand({wordmark:""},"Footer logo reset.");
+
+const REEL0=[[5,"Install day","Fresh unit, salon chair"],[4,"Colour reveal","Ginger waves"],[6,"Wig on, glow up","The final look"],[3,"Curls, before styling","Deep curl unit"],[2,"Packaged with love","Brand unboxing"],[1,"Buy it right","Auburn bob talk"]].map(([v,t,s])=>({url:"media/vid"+v+".mp4",poster:"media/poster"+v+".jpg",t,s}));
+let reels=[];
+function paintReels(){
+  $("#rlList").innerHTML=reels.length?reels.map((r,i)=>`<div class="rl" data-i="${i}"><video src="${esc(r.url)}"${r.poster?` poster="${esc(r.poster)}"`:""} muted playsinline preload="metadata" controls></video><div class="rlf"><input data-f="t" value="${esc(r.t)}" placeholder="Title" maxlength="60" aria-label="Reel title"><input data-f="s" value="${esc(r.s)}" placeholder="Small line under it (optional)" maxlength="60" aria-label="Reel caption"></div><div class="rlb"><button class="btn" data-mv="-1" ${i?"":"disabled"} aria-label="Move up">↑</button><button class="btn" data-mv="1" ${i<reels.length-1?"":"disabled"} aria-label="Move down">↓</button><button class="btn" data-rm="1">Remove</button></div></div>`).join(""):'<p style="color:#8a7a6c">No reels yet. The Reels section is hidden on the website until you add one.</p>';
+}
+function initReels(){reels=Array.isArray(settings.reels)?settings.reels.map(r=>({...r})):REEL0.map(r=>({...r}));paintReels();$("#rlMsg").textContent=Array.isArray(settings.reels)?"":"Showing the current reels. Change them and press Save reels."}
+$("#rlList").addEventListener("input",e=>{const d=e.target.closest(".rl");if(d&&e.target.dataset.f)reels[+d.dataset.i][e.target.dataset.f]=e.target.value});
+$("#rlList").addEventListener("click",e=>{
+  const d=e.target.closest(".rl");if(!d)return;const i=+d.dataset.i,b=e.target.closest("button");if(!b)return;
+  if(b.dataset.rm)reels.splice(i,1);
+  else if(b.dataset.mv){const j=i+ +b.dataset.mv;if(j>=0&&j<reels.length)[reels[i],reels[j]]=[reels[j],reels[i]]}
+  paintReels();$("#rlMsg").textContent="Press Save reels to publish this.";
+});
+function posterOf(file){return new Promise(res=>{
+  const v=document.createElement("video"),u=URL.createObjectURL(file);let ok=false;
+  const done=b=>{if(ok)return;ok=true;URL.revokeObjectURL(u);res(b)};
+  v.muted=true;v.playsInline=true;v.preload="auto";v.src=u;
+  v.onerror=()=>done(null);v.onloadeddata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/2)}catch(e){done(null)}};
+  v.onseeked=()=>{try{const k=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);c.toBlob(b=>done(b),"image/jpeg",.8)}catch(e){done(null)}};
+  setTimeout(()=>done(null),8000);
+})}
+$("#rlFile").addEventListener("change",async()=>{
+  const f=$("#rlFile").files[0],m=$("#rlMsg");$("#rlFile").value="";if(!f)return;
+  if(f.size>50*1024*1024){m.textContent="That video is "+Math.round(f.size/1048576)+" MB. The limit is 50 MB. Trim it or send it through a free compressor first.";return}
+  if(!/^video\//.test(f.type)&&!/\.(mp4|mov|webm)$/i.test(f.name)){m.textContent="Please choose a video file (MP4, MOV or WebM).";return}
+  m.textContent="Uploading "+f.name+" ("+Math.round(f.size/1048576*10)/10+" MB). Keep this page open...";
+  try{
+    const ext=(f.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4",id=rid();
+    const url=await putFile("reels/"+id+"."+ext,f,f.type||"video/mp4");
+    let poster="";const pb=await posterOf(f);if(pb)try{poster=await putFile("reels/"+id+".jpg",pb,"image/jpeg")}catch(e){}
+    reels.push({url,poster,t:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").slice(0,60),s:""});paintReels();
+    m.textContent="Uploaded. Give it a title, then press Save reels.";
+  }catch(e){m.textContent=e.message}
+});
+$("#rlSave").onclick=async()=>{
+  const m=$("#rlMsg"),list=reels.map(r=>({url:r.url,poster:r.poster||"",t:String(r.t||"").trim()||"Reel",s:String(r.s||"").trim()}));
+  try{await api("settings?on_conflict=key",{method:"POST",body:[{key:"reels",value:list}],prefer:"resolution=merge-duplicates,return=minimal"});settings.reels=list;m.textContent="Saved. Refresh the website to see your reels.";toast("Reels saved")}
+  catch(e){m.textContent=e.message;toast(e.message,4000)}
+};
+
+/* ---------- exchange rates ---------- */
+function paintRates(){
+  const r=settings.rates||{},el=$("#rateNow");if(!el)return;
+  $("#rateMargin").value=r.margin===undefined?2:r.margin;
+  el.textContent=r.usd_ngn?`1 USD = ₦${Math.round(r.usd_ngn).toLocaleString()}  ·  1 USD = GH₵${(+r.usd_ghs).toFixed(2)}  (updated ${r.updated?new Date(r.updated).toLocaleString():"never"})`:"No rate saved yet. It is fetched the first time a customer opens the shop.";
+}
+$("#rateSave").onclick=async()=>{
+  const m=Math.min(15,Math.max(0,parseFloat($("#rateMargin").value)||0));
+  try{const v={...(settings.rates||{}),margin:m};await api("settings?on_conflict=key",{method:"POST",body:[{key:"rates",value:v}],prefer:"resolution=merge-duplicates,return=minimal"});settings.rates=v;paintRates();toast("Margin saved")}
+  catch(e){toast(e.message,4000)}
+};
+
+/* ---------- backup ---------- */
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const stamp=()=>new Date().toISOString().slice(0,10);
+function bkNote(){const t=LS.get("nx-backup"),el=$("#bkWhen");if(!el)return;const d=t?Math.floor((Date.now()-new Date(t))/864e5):null;el.textContent=d===null?"No backup downloaded from this browser yet.":"Last backup from this browser: "+(d===0?"today":d+" day"+(d===1?"":"s")+" ago")+".";el.style.color=d===null||d>30?"#b3261e":""}
+async function allRows(t){return api(t+"?select=*&order=id.asc&limit=100000")}
+$("#bkJson").onclick=async()=>{try{
+  const [orders,products,settings]=await Promise.all([allRows("orders"),allRows("products"),api("settings?select=*")]);
+  download("nx-backup-"+stamp()+".json",JSON.stringify({exported:new Date().toISOString(),orders,products,settings},null,1),"application/json");
+  LS.set("nx-backup",new Date().toISOString());bkNote();toast("Backup downloaded ("+orders.length+" orders)");
+}catch(e){toast(e.message,4000)}};
+const cell=v=>{let s=v==null?"":typeof v==="object"?JSON.stringify(v):String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+$("#bkCsv").onclick=async()=>{try{
+  const o=await allRows("orders"),cols=["ref","created_at","status","payment_method","name","email","phone","address","city","country","currency","total_ngn","expected_minor","paid_minor","paid_at","items","recipient","note"];
+  const csv="\ufeff"+[cols.join(","),...o.map(r=>cols.map(c=>cell(c==="items"?(r.items||[]).map(i=>i.qty+" x "+i.name+" ("+i.options+")").join("; "):r[c])).join(","))].join("\r\n");
+  download("nx-orders-"+stamp()+".csv",csv,"text/csv");LS.set("nx-backup",new Date().toISOString());bkNote();toast("Orders downloaded");
+}catch(e){toast(e.message,4000)}};
+
+/* ---------- start ---------- */
+async function enter(){
+  show("app");$("#who").textContent=(S&&S.email||"").toUpperCase().slice(0,28);
+  {const t=LS.get("nx-backup");if(!t||Date.now()-new Date(t)>30*864e5)setTimeout(()=>toast("Monthly backup due: Sale & settings > Backup.",6000),1500)}
+  const h=(location.hash||"").slice(1);tab(["orders","products","settings"].includes(h)?h:"orders");
+}
+(async function init(){
+  if(!BASE||!KEY){show("cfg");return}
+  if(S){try{if(await api("rpc/is_admin",{method:"POST",body:{}}))return enter()}catch(e){}signOut();return}
+  show("login");
+})();
+</script>
+</body>
+</html>
